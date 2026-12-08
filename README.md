@@ -1,87 +1,52 @@
 <div align="center">
-  <h1>🎨 AirCanvas: Sci-Fi Hand-Tracking Virtual Whiteboard</h1>
-  <p><i>A next-generation, touchless interface for drawing in mid-air using Computer Vision and Machine Learning.</i></p>
+  <h1>AirCanvas</h1>
+  <p>A desktop whiteboard that uses a webcam to turn hand gestures into brush strokes, shapes, and erasing.</p>
+  <p>
+    <a href="https://github.com/BlxrryFxce17/AirCanvas/releases/latest"><img src="https://img.shields.io/badge/Windows_Download-000000?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Windows Download" /></a>
+    <a href="https://akash-portfolio-psi-five.vercel.app/projects/aircanvas/preview.mp4"><img src="https://img.shields.io/badge/Watch_Demo-6944CE?style=for-the-badge" alt="Watch Demo" /></a>
+    <a href="#getting-started"><img src="https://img.shields.io/badge/Getting_Started-1D4ED8?style=for-the-badge" alt="Getting Started" /></a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Python" />
+    <img src="https://img.shields.io/badge/OpenCV-565BC7?style=for-the-badge&amp;logo=opencv&amp;logoColor=white" alt="OpenCV" />
+    <img src="https://img.shields.io/badge/MediaPipe-1D4ED8?style=for-the-badge&amp;logo=mediapipe&amp;logoColor=white" alt="MediaPipe" />
+    <img src="https://img.shields.io/badge/NumPy-245D8A?style=for-the-badge&amp;logo=numpy&amp;logoColor=white" alt="NumPy" />
+  </p>
 </div>
 
 ---
 
-## 🌟 Overview
+## Features
 
-**AirCanvas** pushes the boundaries of human-computer interaction by transforming your webcam into a highly responsive, 3D spatial canvas. Utilizing advanced Machine Learning models, the application tracks the skeletal structure of your hand in real-time, translating complex multi-finger gestures into seamless drawing operations.
+- Draw freehand with your index finger; the landmark depth adjusts brush thickness.
+- Pinch and drag to preview and place circles, rectangles, triangles, or lines.
+- Choose colors and brush settings from on-screen controls; use gestures or keyboard shortcuts to undo, clear, and save.
+- MediaPipe estimates hand landmarks on the video frames. OpenCV renders the controls and composites a NumPy canvas over the webcam image. Interpolation reduces visible jitter.
 
-Gone are the days of jittery, unreliable webcam drawing tools. AirCanvas boasts a completely custom-built heuristic engine designed to ignore flaky anatomical tracking points (like the thumb), resulting in an incredibly robust and professional-grade touchless interface.
+## Getting Started
 
----
+On Windows, the [latest release](https://github.com/BlxrryFxce17/AirCanvas/releases/latest) offers an executable. To run from source, use Python 3.12, a desktop GUI, and a working webcam:
 
-## 🚀 Key Features Deep-Dive
+```bash
+git clone https://github.com/BlxrryFxce17/AirCanvas.git
+cd AirCanvas
+python -m pip install -r requirements.txt
+python main.py
+```
 
-### 1. 3D Depth-Sensing Dynamic Brush
-Unlike traditional 2D trackers, AirCanvas extracts the **Z-coordinate (depth)** of your index finger from the neural network. As you physically move your hand closer to or further from the webcam, the brush thickness dynamically scales in real-time. This provides an unprecedented level of tactile feedback, making it feel like you are pressing a physical marker against a virtual glass pane.
+Run from the repository root so [`handTracker.py`](handTracker.py) can find the bundled `hand_landmarker.task` model. If tracking is inconsistent, use even lighting, keep your hand in the frame, and check that another app is not using the camera.
 
-### 2. Magic Shape Engine
-Why settle for freehand squiggles when you can conjure perfect geometry? By engaging a "Pinch" gesture, the system locks your starting coordinates. As you drag your hand through space, a live preview of the shape renders on your screen. Release the pinch, and the shape is instantly committed to the canvas.
-* **Available Shapes:** Perfect Circles, Rectangles, Isosceles Triangles, and Straight Lines.
-* **Hands-Free Toggling:** Cycle between these shapes using a dedicated "Rock On" hand gesture without ever touching your keyboard.
+## Gesture guide
 
-### 3. Bulletproof Gesture Recognition
-Standard AI hand models notoriously struggle with thumb detection when the hand rotates. AirCanvas circumvents this by utilizing a proprietary gesture mapping system that strictly evaluates the 4 primary fingers (Index, Middle, Ring, Pinky). 
-* **The Result:** 100% reliable gesture detection that never triggers accidental brush strokes or ghost inputs, even in suboptimal lighting conditions.
+| Gesture | Action |
+| --- | --- |
+| Index finger up | Draw freehand on the board |
+| Index and middle fingers up | Hover; erase inside the enabled whiteboard |
+| Pinky only | Undo the last saved canvas state |
+| Index and pinky up | Cycle circle, rectangle, triangle, and line |
+| Index and thumb pinch | Set a starting point, drag to preview, and release to commit |
+| Four fingers up | Clear the canvas |
 
-### 4. Multi-Tiered Undo Architecture
-Made a mistake? The application maintains a rolling state-history buffer of your canvas.
-* Instantly revert actions by holding up your **Pinky Finger**.
-* Hover over the floating **UI Undo Button**.
-* Or use the traditional `u` key on your keyboard.
+The toolbar also supports mouse selection. With the OpenCV window focused, press `1`–`4` to select shapes, `u` to undo, `c` to clear, `s` to save a timestamped PNG in the current folder, or `Esc` to exit.
 
-### 5. Linear Interpolation Smoothing
-Raw webcam coordinates are noisy. AirCanvas passes all skeletal data points through a highly tuned linear interpolation filter. This mathematical smoothing completely eliminates hand jitter, ensuring your strokes look buttery smooth and professionally drawn.
-
----
-
-## 🖐️ The Gesture Lexicon
-
-Control the entire application without ever touching your mouse. Our gesture engine is designed to be completely distinct and overlap-free.
-
-| Action | Required Gesture | Technical Behavior |
-| :--- | :--- | :--- |
-| **Hover / UI Select** | ✌️ **Index & Middle Up** | Renders a cursor but suspends drawing to the canvas. Used to hover over UI buttons or select colors. |
-| **Draw (Freehand)** | ☝️ **Index Finger Only** | Commits strokes to the canvas with dynamic z-axis thickness scaling. |
-| **Eraser Mode** | ✌️ **Index & Middle Up** | While hovering inside the designated whiteboard zone, this gesture acts as a wide-radius eraser. |
-| **Undo Last Action** | 🤙 **Pinky Finger Only** | Pops the last saved state from the history buffer. |
-| **Cycle Shapes** | 🤘 **Index & Pinky Up** | Cycles the active shape mode (Circle ➔ Rectangle ➔ Triangle ➔ Line). |
-| **Draw Shape** | 🤏 **Index & Thumb Pinch** | Anchors the starting coordinates. Drag to adjust size, release pinch to commit. |
-| **Wipe Canvas** | 🖐️ **Four Fingers Up** | Instantly clears all drawing data and resets the board. |
-
----
-
-## ⌨️ Fallback Keyboard Controls
-
-While designed to be entirely hands-free, the following shortcuts are available:
-* `s` - **Save Artwork:** Automatically captures the canvas and saves it to the root directory with a unique timestamp (e.g., `artwork_20240819_120530.png`).
-* `c` - **Clear Canvas:** Wipes the board clean.
-* `u` - **Undo:** Reverts the last stroke or shape.
-* `Esc` - **Terminate:** Safely closes the application and releases the camera hardware.
-
----
-
-## 🛠️ Architecture & Setup
-
-### Tech Stack
-* **Python 3.12+**
-* **OpenCV (cv2):** For high-performance matrix operations, image blending, and UI rendering.
-* **MediaPipe Tasks API:** Google's state-of-the-art ML framework for sub-millisecond skeletal landmark extraction.
-* **NumPy:** For lightning-fast boolean masking when compositing the drawing canvas over the live webcam feed.
-
-### Installation
-
-1. Clone the repository and navigate to the project directory.
-2. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Boot the engine:
-   ```bash
-   python main.py
-   ```
-
-*Note: For the best experience, ensure your room is reasonably well-lit and your webcam is positioned at eye-level.*
+Tracking depends on the camera, lighting, and hand angle. The [recorded preview](https://akash-portfolio-psi-five.vercel.app/projects/aircanvas/preview.mp4) demonstrates the app with scripted inputs; it is not a hosted drawing surface.
